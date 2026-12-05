@@ -100,7 +100,7 @@ the main question into five smaller ones:
 
 We keep the years 1980 to 2025. Before that the record is not complete:
 Ontario and Quebec only start reporting in the mid-1970s, and Saskatchewan in
-1980. All cleaning is done in one Python script
+1981. All cleaning is done in one Python script
 (\texttt{make\_figures.py}), which also makes every figure in this report.
 Table~\ref{tab:cleaning} lists what we did with each problem we found.
 
@@ -117,7 +117,7 @@ Prescribed burns & Removed (438). They are planned fires, not wildfires.
 Exact repeated rows & Removed 1,201 rows that have the same agency, date,
   location, size and cause (82,900~ha in total). The fire ID alone is not
   unique, because some agencies reuse IDs for different fires. \\
-Positive longitudes & 83 fires (mostly Newfoundland and Labrador, 2022--25)
+Positive longitudes & 83 fires (mostly Newfoundland and Labrador, 2023--25)
   are missing the minus sign. We flipped the sign. \\
 Impossible locations & 117 fires are still outside Canada (e.g.\ at 0,~0).
   Kept in all totals, left off the map. \\
@@ -157,14 +157,14 @@ burns about 1.9~Mha (the median), and a few years stand far above it: 1989,
 1995, 2025 and above all 2023. With 17.6~Mha, 2023 burned about nine times a
 typical year and 2.3 times the old record of 1989. 2025 is the second largest
 year at 8.7~Mha. What stands out is that both of these years had an ordinary
-number of fires (6,837 and 6,215). The record area did not come from more
+number of fires (6,830 and 6,195). The record area did not come from more
 fires.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.9\textwidth]{fig2_agencies.pdf}
 \caption{Fires reported per year by each agency (each panel has its own
-y-axis; PEI is left out, it has only 55 fires). The percentage is the change
+y-axis; PEI is left out, it has only 54 fires). The percentage is the change
 between the 1980--89 and 2016--25 averages (dashed). Grey areas mark years
 before NB, NS and NL sent full records. The drop in figure~\ref{fig:yearly}a
 shows up in almost every agency, so it is not caused by one agency changing
@@ -174,10 +174,10 @@ how it reports.}
 
 Before we trust the drop in fire numbers, we have to check that it is not a
 reporting effect, for example one agency that stopped sending small fires.
-Figure~\ref{fig:agencies} splits the counts by agency. Nine agencies have full
-records since 1980, and seven of them report fewer fires now than in the
+Figure~\ref{fig:agencies} splits the counts by agency. Nine agencies report
+from 1980, and seven of them report fewer fires now than in the
 1980s: Ontario ($-59\%$), Quebec ($-51\%$), Manitoba ($-47\%$), British
-Columbia ($-43\%$), the Northwest Territories ($-43\%$), Saskatchewan ($-39\%$)
+Columbia ($-43\%$), the Northwest Territories ($-43\%$), Saskatchewan ($-39\%$, an underestimate, as its 1980 record is incomplete)
 and Yukon ($-19\%$). Only Alberta ($+14\%$) and Parks Canada, which is small
 and whose counts jump around 2000, go up. Taken together, these nine agencies
 went from 8,427 to 5,157 fires a year ($-39\%$), slightly more than the
@@ -313,8 +313,8 @@ Our figures resolve it.
 
 \begin{itemize}\setlength{\itemsep}{0pt}
   \item \textbf{The drop in fire numbers looks real.} Fires fell by about a
-        third since the 1980s, in seven of the nine agencies with complete
-        records (figures~\ref{fig:yearly} and~\ref{fig:agencies}).
+        third since the 1980s, in seven of the nine agencies that report
+        from 1980 (figures~\ref{fig:yearly} and~\ref{fig:agencies}).
   \item \textbf{The burned area comes from very few fires.} Fires over 200~ha
         are under 5\% of fires but 99\% of the area, and their number went
         up by 31\% while the total went down (figure~\ref{fig:sizes}). This
@@ -344,6 +344,12 @@ NFDB fire polygons, would be good next steps.
 
 \textbf{Code.} All figures and numbers in this report are produced by
 \texttt{make\_figures.py} from the 11~August~2026 copy of the data.
+
+\textbf{Use of AI.} We used an AI assistant (Claude, Anthropic) to check that
+the numbers in the text match the output of \texttt{make\_figures.py}, to
+correct a few of them, and to set up the Python and \LaTeX{} environments used
+to rebuild the figures and this report. We reviewed all of its suggestions and
+take responsibility for the submitted work.
 
 \textbf{Contributions.} All three team members contributed equally to this
 project.

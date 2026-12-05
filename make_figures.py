@@ -127,7 +127,7 @@ def load_fires():
     df = df[~dupes]
 
     # 4) locations. All of Canada has a negative longitude, so a positive one
-    #    is a missing minus sign (mostly NL in 2023). Anything still outside
+    #    is a missing minus sign (mostly NL in 2023-25). Anything still outside
     #    a rough box around Canada is kept for the totals but left off the map.
     flipped = df["LONGITUDE"] > 0
     notes["longitudes with sign fixed"] = int(flipped.sum())
@@ -137,7 +137,7 @@ def load_fires():
     notes["fires with impossible location"] = int((~inside).sum())
     df.loc[~inside, ["LATITUDE", "LONGITUDE"]] = np.nan
 
-    # 5) month 0 means the start month is unknown (mostly MB 2000-2004)
+    # 5) month 0 means the start month is unknown (mostly MB 2000-2003)
     df["MONTH"] = df["MONTH"].replace(0, np.nan)
     notes["fires with unknown month"] = int(df["MONTH"].isna().sum())
     notes["area with unknown month (ha)"] = df.loc[df["MONTH"].isna(), "SIZE_HA"].sum()

@@ -13,6 +13,12 @@ Team 9 (all three contributed equally):
 
 The finished report is [`report/report.pdf`](report/report.pdf).
 
+**Use of AI:** we used an AI assistant (Claude, Anthropic) to check that the
+numbers in the report match the script's output, to correct a few of them, and
+to set up the Python and LaTeX environments used to rebuild the figures and
+the report. We reviewed all of its suggestions and take responsibility for
+the submitted work.
+
 ## Folder layout
 
 ```
