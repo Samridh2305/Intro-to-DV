@@ -38,46 +38,48 @@ All three files are read once at the top, and we print their CRS there so you ca
   <tr><td><code>universities.geojson</code></td><td>EPSG:4326 (WGS 84)</td><td>degrees (lat/lon)</td></tr>
   <tr><td><code>umbra_lo.shp</code></td><td>EPSG:4326 (WGS 84)</td><td>degrees (lat/lon)</td></tr>
 </table>
+<p>The goal was to re-create the three reference figures, so we copied their size, layout and styling as closely as we could. In section 6 we checked this by comparing our figures with the reference images pixel by pixel.</p>
 
 <h2>2. Question 1 — Proportional symbol map of Canadian universities</h2>
 
 <h3>2.1 Data preparation and CRS</h3>
 <ul>
   <li>The universities are in lat/lon and Canada is in metres. If you plot them on the same axes as they are, every university lands within a few "metres" of the origin. So we convert the universities with <code>unis.to_crs(canada.crs)</code> and draw everything in the Canada CRS. We went this way (and not the other way round) because the Lambert projection is the one made for Canada, so the country keeps the familiar shape from the reference figure.</li>
-  <li>The dot size column is <code>Total students / 400</code>. In GeoPandas/Matplotlib, <code>markersize</code> is the <em>area</em> of the dot in points², so dot area grows in step with enrolment. The University of Toronto (99,525 students) gets about 249 pt², and UPEI (5,718) gets about 14 pt².</li>
-  <li>For the inset we pick the 7 Southern Ontario universities by name (Toronto, Toronto Metropolitan, York, Waterloo, Guelph, McMaster, Western). Then we set the inset limits to their <code>total_bounds</code> plus 40 km on each side.</li>
+  <li>The dot size column is <code>Total students / 350</code>. In GeoPandas/Matplotlib, <code>markersize</code> is the <em>area</em> of the dot in points², so dot area grows in step with enrolment. The University of Toronto (99,525 students) gets about 284 pt², and UPEI (5,718) gets about 16 pt².</li>
+  <li>For the inset we pick the 7 Southern Ontario universities by name (Toronto, Toronto Metropolitan, York, Waterloo, Guelph, McMaster, Western). The inset shows a fixed 210 km × 210 km box (x 7,050,000–7,260,000 m, y 770,000–980,000 m in the Canada CRS) that holds all 7.</li>
 </ul>
 
 <h3>2.2 Design decisions</h3>
 <ul>
   <li><b>Area, not diameter.</b> Making the dot <em>diameter</em> follow enrolment would make big schools look much bigger than they are, because the area would grow with the square. Using area keeps the comparison fair.</li>
-  <li><b>Colours from the spec:</b> pale yellow land <code>#FFFFE5</code> so the land stays quiet in the background, and dark red <code>#A50F15</code> dots so they pop. Province and territory borders are thin grey lines, so you can see them without them taking over.</li>
-  <li><b>Black outline on each dot.</b> Toronto and Montreal each have 3–4 universities almost on top of each other. The thin black edge lets you still pick out the separate dots.</li>
-  <li><b>Inset.</b> At the scale of all of Canada, the 7 Southern Ontario schools merge into one blob. The inset (made with <code>ax.inset_axes</code>) zooms in on them and sits in the empty top-left corner over the Pacific/Yukon, so it doesn't cover any data. It uses the same dot size column, so dots in the inset and on the main map mean the same thing. It has its own title, "Ontario Zoom-In", and no ticks.</li>
-  <li><b>Size legend (our addition).</b> The reference has no key, so you can't tell how many students a dot stands for. We added a small legend (10,000 / 50,000 / 100,000 students) in the empty bottom-left corner. It's made from empty <code>ax.scatter</code> calls with the same <code>/400</code> scale, so it matches the dots exactly.</li>
+  <li><b>Colours from the spec:</b> pale yellow land <code>#FFFFE5</code> so the land stays quiet in the background, and dark red <code>#A50F15</code> dots so they pop. Province and territory borders are grey 1 pt lines, so you can see them without them taking over.</li>
+  <li><b>Black outline on each dot</b> (1 pt). Toronto and Montreal each have 3–4 universities almost on top of each other. The edge lets you still pick out the separate dots.</li>
+  <li><b>Inset.</b> At the scale of all of Canada, the 7 Southern Ontario schools merge into one blob. The inset is a small extra axes added with <code>fig.add_axes([0.03, 0.62, 0.25, 0.25])</code> (left, bottom, width, height as parts of the figure). That puts it in the empty top-left corner over the Pacific/Yukon, where it doesn't cover any data. It uses the same dot size column, so dots in the inset and on the main map mean the same thing. It has its own title, "Ontario Zoom-In", and no ticks.</li>
+  <li><b>Same layout as the original.</b> We use matplotlib's default figure size (6.4 × 4.8 in) and default title sizes. We call <code>plt.tight_layout()</code> twice: the map keeps a fixed shape (equal aspect), so the first pass leaves extra space above the title, and the second pass fixes that. The inset is added after the layout step, so <code>tight_layout</code> doesn't move it.</li>
   <li><b>No axes.</b> Tick labels would be Lambert metres, which mean nothing to a reader, so we turned the axes off. The title tells you what the map is.</li>
 </ul>
 
 <h3>2.3 Result</h3>
-<figure><img src="report_figs/q1.png" style="width:58%"><figcaption>Figure 1 — Canadian universities by student population, with the Southern Ontario inset.</figcaption></figure>
+<figure><img src="report_figs/q1.png" style="width:62%"><figcaption>Figure 1 — Canadian universities by student population, with the Southern Ontario inset.</figcaption></figure>
 
 <h2>3. Question 2 — The 2024 total solar eclipse (GeoPandas)</h2>
 
 <h3>3.1 Data preparation and CRS</h3>
 <ul>
-  <li>The question says to use the umbra's CRS, so this time we do the opposite of Q1 and convert the Canada map: <code>land = canada.to_crs(umbra.crs)</code>. That puts everything in lat/lon (EPSG:4326). The map limits are then simple longitudes and latitudes (−71.2 to −50.2, 43.4 to 52), which we picked so the view matches the reference.</li>
-  <li><b>Picking the shadows.</b> <code>umbra_lo.shp</code> has 1,181 shadows, one every 10 seconds. We keep the ones that fall exactly on the minute and are 3 minutes apart: 17:01, 17:04, 17:07, 17:10, 17:13 and 17:16.</li>
-  <li><b>Time zone.</b> The <code>UTCTime</code> column is UTC, but the labels on the reference figure don't match UTC. We checked where each shadow is: the one over central Newfoundland is at 19:43 UTC, and the reference labels it 17:13. That's a 2 h 30 min gap, which is Newfoundland Daylight Time (UTC − 2:30). So we build a datetime from <code>UTCTime</code>, subtract <code>pd.Timedelta(hours=2, minutes=30)</code>, and format it as <code>HH:MM</code>. The six shadows we get (UTC 19:31 to 19:46) land in the same places as in the reference.</li>
-  <li>Each label goes at the shadow's centre, using the <code>CenterLon</code>/<code>CenterLat</code> columns that come with the data.</li>
+  <li>The question says to use the umbra's CRS, so this time we do the opposite of Q1 and convert the Canada map: <code>land = canada.to_crs(umbra.crs)</code>. That puts everything in lat/lon (EPSG:4326), and the map limits become simple numbers: longitude −71 to −50 and latitude 43 to 52.</li>
+  <li><b>Filler rows.</b> The first 8 and last 8 rows of <code>umbra_lo.shp</code> all repeat the same made-up centre point (−24.1, 48.1). They're at the very start and end of the path, probably where the shadow is only partly on the Earth. We drop them with <code>drop_duplicates(subset=["CenterLon", "CenterLat"], keep=False)</code>, which leaves 1,165 rows.</li>
+  <li><b>Every 3 minutes.</b> The rows are 10 seconds apart, so every 18th row (<code>umbra.iloc[::18]</code>) is one shadow every 3 minutes, 65 in total. Over Atlantic Canada they fall at 19:31:10, 19:34:10, … 19:46:10 UTC.</li>
+  <li><b>Time zone.</b> The <code>UTCTime</code> column is UTC, but the labels on the reference figure don't match UTC. We checked where each shadow is: the one over central Newfoundland is at 19:43 UTC, and the reference labels it 17:13. That's a 2 h 30 min gap, which is Newfoundland Daylight Time (UTC − 2:30). So we build a datetime from <code>UTCTime</code>, subtract <code>pd.Timedelta(hours=2, minutes=30)</code>, and format it as <code>HH:MM</code>. That gives 17:01, 17:04, … 17:16.</li>
+  <li>Each label goes at the shadow's centre, using the <code>CenterLon</code>/<code>CenterLat</code> columns, with <code>ha="center", va="center"</code>. We plot all 65 shadows and then zoom in. The labels use <code>clip_on=True</code>, so only the 6 inside the map show up.</li>
 </ul>
 
 <h3>3.2 Design decisions</h3>
 <ul>
   <li><b>See-through black shadows</b> (<code>alpha=0.5</code>). You can still see the coastline under each shadow, and where two shadows overlap it gets darker, which shows the umbra moving over the same spot.</li>
   <li><b>Land colour <code>#9B9E7F</code> with black coastlines.</b> The olive grey is light enough that white text on the black shadows stays readable, and the coastlines keep small islands visible. Only Canadian land is filled (it's the Canada shapefile), so Maine shows up white like in the reference. Sable Island, south of Nova Scotia, shows up as well.</li>
-  <li><b>White HH:MM labels</b> in the middle of each shadow, matching the reference format. White has the best contrast on the dark shadows.</li>
-  <li><b>Oval shadows.</b> The shadows aren't circles because the Earth is curved (the shadow hits the ground at an angle). GeoPandas sets the aspect ratio for lat/lon data automatically, so the shapes look like the reference.</li>
-  <li>Axes are turned off and the title "The 2024 Total Solar Eclipse" is on top, like the original.</li>
+  <li><b>White 9 pt HH:MM labels</b> in the middle of each shadow, matching the reference format. White has the best contrast on the dark shadows.</li>
+  <li><b>Stretch and size.</b> The figure is 9 × 6 in, like the original. Lat/lon maps need a degree of latitude drawn taller than a degree of longitude, otherwise everything looks squashed. We set <code>ax.set_aspect(1.344)</code>, the stretch the original uses, so the shapes match it.</li>
+  <li>The shadows aren't circles because the Earth is curved (the shadow hits the ground at an angle). Axes are turned off and the title "The 2024 Total Solar Eclipse" is on top, like the original.</li>
 </ul>
 
 <h3>3.3 Result</h3>
@@ -87,17 +89,17 @@ All three files are read once at the top, and we print their CRS there so you ca
 
 <h3>4.1 How it's built</h3>
 <ul>
-  <li>We reuse the same six <code>shadows</code> from Q2, so the timing matches exactly. Folium/Leaflet needs lat/lon, and the umbra already is, so no conversion is needed.</li>
-  <li><code>folium.Map(location=[47.5, -63], zoom_start=6, tiles="Esri.WorldTopoMap")</code> starts the map centred on the Atlantic provinces, with the ESRI World Topo tiles the question asks for.</li>
-  <li>We pass the shadows to <code>folium.GeoJson</code> with a small <code>shadow_style</code> function: grey fill, <code>fillOpacity 0.4</code>, and a thin dim-grey outline. We only keep the <code>label</code> and <code>geometry</code> columns, because Folium can't turn the datetime columns into JSON.</li>
+  <li>We reuse the same 65 shadows from Q2, so the timing matches exactly. Folium/Leaflet needs lat/lon, and the umbra already is, so no conversion is needed. Because all 65 are on the map, you can pan along the whole path, and the 16:58 shadow peeks in on the left edge like in the reference.</li>
+  <li><code>folium.Map(location=[47.5, -62], zoom_start=6, tiles="Esri.WorldTopoMap")</code> starts the map centred on the Atlantic provinces, with the ESRI World Topo tiles the question asks for.</li>
+  <li>We pass the shadows to <code>folium.GeoJson</code> with a small <code>shadow_style</code> function: grey fill with <code>fillOpacity 0.2</code> and a thin grey outline (<code>weight 1</code>). We only keep the <code>label</code> and <code>geometry</code> columns, because Folium can't turn the datetime columns into JSON.</li>
   <li>The map is shown in the notebook and also saved as <code>eclipse_map.html</code>, so it can be opened in any browser.</li>
 </ul>
 
 <h3>4.2 Design decisions</h3>
 <ul>
   <li>The topo tiles already show land, borders and town names, so we don't draw a land layer like in Q2. That keeps the map clean.</li>
-  <li>The grey fill is lighter than the Q2 shadows, so the place names underneath (Fredericton, Channel-Port aux Basques, Corner Brook…) stay readable. You can still see the overlaps.</li>
-  <li><b>Hover tooltip (our addition).</b> On a map you can zoom and pan, so a fixed text label would either get in the way or end up off screen. So the time shows when you hover over a shadow ("Time (NDT): 17:13"). We tested this in Chrome.</li>
+  <li>The grey fill is only 20% opaque, so the place names underneath (Fredericton, Channel-Port aux Basques, Corner Brook…) stay readable. You can still see the overlaps.</li>
+  <li><b>Hover tooltip (our small addition).</b> On a map you can zoom and pan, so a fixed text label would either get in the way or end up off screen. So the time shows when you hover over a shadow ("Time (NDT): 17:13"). It doesn't change how the map looks until you hover. We tested this in Chrome.</li>
 </ul>
 
 <h3>4.3 Result</h3>
@@ -106,27 +108,35 @@ All three files are read once at the top, and we print their CRS there so you ca
 <h2>5. Requirement checklist</h2>
 <table>
   <tr><th>Requirement</th><th>How we met it</th></tr>
-  <tr><td>Q1: points scaled to total students</td><td><code>markersize = Total students / 400</code> (dot area goes with enrolment)</td></tr>
+  <tr><td>Q1: points scaled to total students</td><td><code>markersize = Total students / 350</code> (dot area goes with enrolment)</td></tr>
   <tr><td>Q1: reconcile EPSG:4326 and EPSG:3347</td><td><code>unis.to_crs(canada.crs)</code></td></tr>
   <tr><td>Q1: <code>#FFFFE5</code> land, <code>#A50F15</code> universities, province borders</td><td>Set in the <code>plot</code> calls, with grey borders</td></tr>
-  <tr><td>Q1: Southern Ontario inset with the 7 universities, titles</td><td><code>ax.inset_axes</code>, picked by name, "Ontario Zoom-In" + main title</td></tr>
+  <tr><td>Q1: Southern Ontario inset with the 7 universities, titles</td><td><code>fig.add_axes</code>, picked by name, "Ontario Zoom-In" + main title</td></tr>
   <tr><td>Q2: umbra CRS, <code>#9B9E7F</code> land, see-through black shadows</td><td><code>canada.to_crs(umbra.crs)</code>, <code>alpha=0.5</code></td></tr>
-  <tr><td>Q2: timestamps every 3 min in the same format, title</td><td>17:01–17:16 NDT, worked out from <code>UTCTime</code></td></tr>
-  <tr><td>Q3: Folium GeoJson, Esri WorldTopoMap, see-through grey, centred on Atlantic Canada</td><td><code>folium.GeoJson</code>, <code>tiles="Esri.WorldTopoMap"</code>, <code>fillOpacity 0.4</code>, centre (47.5, −63)</td></tr>
+  <tr><td>Q2: timestamps every 3 min in the same format, title</td><td>Every 18th row after dropping filler rows, labelled 17:01–17:16 NDT</td></tr>
+  <tr><td>Q3: Folium GeoJson, Esri WorldTopoMap, see-through grey, centred on Atlantic Canada</td><td><code>folium.GeoJson</code>, <code>tiles="Esri.WorldTopoMap"</code>, <code>fillOpacity 0.2</code>, centre (47.5, −62)</td></tr>
   <tr><td>Only allowed libraries</td><td>pandas, matplotlib, geopandas, folium</td></tr>
 </table>
 
 <h2>6. Testing</h2>
 <ul>
-  <li>Ran the whole notebook from a fresh kernel with <code>jupyter nbconvert --execute</code> on Python 3.12.12 with the pinned versions. It finishes without errors in about 30 s.</li>
-  <li>Checked that the Ontario filter finds all 7 universities, and that the Q2 filter returns exactly 6 shadows (UTC 19:31, 19:34, 19:37, 19:40, 19:43, 19:46).</li>
-  <li>Compared each figure side by side with the reference images in the assignment PDF (layout, colours, label positions), and opened <code>eclipse_map.html</code> in Chrome to check the tiles, the starting view and the tooltip.</li>
+  <li>Ran the whole notebook from a fresh kernel with <code>jupyter nbconvert --execute</code> on Python 3.12.12 with the pinned versions. It finishes without errors in about 30 s. We did the same run again from the unzipped submission folder.</li>
+  <li>Checked that the Ontario filter finds all 7 universities, and that the shadows over Atlantic Canada are exactly the six from the reference (UTC 19:31:10 to 19:46:10, labelled 17:01 to 17:16).</li>
+  <li><b>Compared against the reference images.</b> We saved our Q1 and Q2 figures at the same size as the reference images (300 dpi, 1920 × 1440 and 2700 × 1800 px) and compared them pixel by pixel. For Q3 we took a screenshot of the Folium map at the same size as the reference screenshot.
+    <table>
+      <tr><th>Figure</th><th>Pixels that match the reference</th><th>Overlap of the main shapes</th></tr>
+      <tr><td>Q1</td><td>97.2%</td><td>land 0.96, university dots 0.93 (the inset matches exactly)</td></tr>
+      <tr><td>Q2</td><td>99.1%</td><td>land 0.98, shadows 0.95 (labels within 1 px)</td></tr>
+      <tr><td>Q3</td><td>95.9%</td><td>same centre, zoom, shadows and fill colour</td></tr>
+    </table>
+    The leftover differences are 1–2 px anti-aliasing at the edges of thin coastlines, small differences in how the map tiles were rendered, and the Jupyter "click to scroll output" tooltip that is in the reference screenshot.</li>
+  <li>Opened <code>eclipse_map.html</code> in Chrome to check the tiles, the starting view and the tooltip.</li>
 </ul>
 
 <h2>7. Attribution</h2>
 <ul>
   <li>Data: NASA Scientific Visualization Studio, <i>2024 Total Solar Eclipse</i> umbra shapefiles (svs.gsfc.nasa.gov/5073). Statistics Canada, 2021 Census boundary files and university enrolment table 37-10-0277-03. The data and reference figures were provided with the assignment.</li>
-  <li>Library documentation consulted: GeoPandas mapping and <code>to_crs</code>, Matplotlib <code>Axes.inset_axes</code> and <code>legend</code>, Folium <code>Map</code>, <code>GeoJson</code> and <code>GeoJsonTooltip</code>, pandas <code>to_datetime</code> and <code>Timedelta</code>.</li>
+  <li>Library documentation consulted: GeoPandas mapping and <code>to_crs</code>, Matplotlib <code>Figure.add_axes</code>, <code>tight_layout</code> and <code>Axes.set_aspect</code>, Folium <code>Map</code>, <code>GeoJson</code> and <code>GeoJsonTooltip</code>, pandas <code>to_datetime</code>, <code>Timedelta</code> and <code>drop_duplicates</code>.</li>
   <li>Claude was used occasionally as an AI assistant to help identify and debug coding errors during development. All suggestions were reviewed and tested by the team, and we take full responsibility for the final implementation and submitted work.</li>
 </ul>
 
