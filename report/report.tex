@@ -14,6 +14,10 @@
 \captionsetup{font=small, labelfont=bf}
 \setlength{\parskip}{0.25em}
 \setlength{\textfloatsep}{12pt plus 2pt minus 4pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.8}
 
 \begin{document}
 
@@ -99,8 +103,8 @@ the main question into five smaller ones:
 \section{Data preparation}
 
 We keep the years 1980 to 2025. Before that the record is not complete:
-Ontario and Quebec only start reporting in the mid-1970s, and Saskatchewan in
-1981. All cleaning is done in one Python script
+full records only start in 1972 for Quebec, 1976 for Ontario and 1981 for
+Saskatchewan. All cleaning is done in one Python script
 (\texttt{make\_figures.py}), which also makes every figure in this report.
 Table~\ref{tab:cleaning} lists what we did with each problem we found.
 
@@ -138,7 +142,7 @@ from 1980--2025 remain.}
 
 \subsection{Fewer fires, but more area burned}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.92\textwidth]{fig1_yearly_trend.pdf}
 \caption{Number of wildfires (a) and area burned (b) per year, 1980--2025.
@@ -160,7 +164,7 @@ year at 8.7~Mha. What stands out is that both of these years had an ordinary
 number of fires (6,830 and 6,195). The record area did not come from more
 fires.
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{fig2_agencies.pdf}
 \caption{Fires reported per year by each agency (each panel has its own
@@ -190,7 +194,7 @@ break that would point to that.
 
 \subsection{A few very large fires make up almost all of the area}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.9\textwidth]{fig3_size_distribution.pdf}
 \caption{(a) Histogram of final fire size on a log scale (fires of 0~ha left
@@ -217,12 +221,12 @@ fell, the number of fires above 200~ha went \emph{up}, from 334 a year in the
 previous highest was 751 in 1989. In 2023, 91\% of the area burned came from
 fires of 10,000~ha or more. So the answer to the second question is clearly
 yes: Canada's burned area is the area of its few very large fires, and the
-small fires, even though they are most of the work for fire crews, hardly
+small fires, even though they are most of the fires, hardly
 change the total.
 
 \subsection{Lightning fires are half the fires but almost all the area}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\textwidth]{fig4_cause_shares.pdf}
 \caption{Share of all fires (light bars) and share of all area burned (solid
@@ -246,11 +250,11 @@ explanation.
 
 \subsection{The big fires are in the northern boreal forest}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.88\textwidth]{fig5_big_fires_map.pdf}
 \caption{Start locations of all fires larger than 200~ha, 1980--2025. Dot area
-is proportional to final fire size and colour shows the cause. Large fires form
+grows with the square root of final fire size and colour shows the cause. Large fires form
 a band through the northern boreal forest from Yukon to Quebec, mostly started
 by lightning; human-caused large fires sit along the southern edge of that
 band, close to where people live.}
@@ -264,9 +268,9 @@ and the Northwest Territories, across northern Alberta, Saskatchewan and
 Manitoba, into northern Ontario and Quebec. 68.8\% of their area lies north of
 55\textdegree N, where few people live. The agencies with the most large-fire
 area are the Northwest Territories (22\%) and Saskatchewan (19.5\%), followed
-by Manitoba, Quebec, Alberta and British Columbia (8--12\% each). Ontario and
-the Atlantic provinces have relatively few large fires, despite Ontario's high
-fire count in figure~\ref{fig:agencies}. The orange dots (human cause) cluster
+by Manitoba, Quebec, Alberta and British Columbia (8--12\% each). Ontario
+has only 6.7\% of the area, despite its high fire count in
+figure~\ref{fig:agencies}, and the Atlantic provinces have about 1\%. The orange dots (human cause) cluster
 along the southern edge of the forest, near farmland, roads and towns in
 central Alberta, Saskatchewan and Manitoba and in southern BC; 58\% of the
 large human-caused fire area is south of 55\textdegree N. This matches the
@@ -275,7 +279,7 @@ around to stop them early.
 
 \subsection{2023 and 2025 started early}
 
-\begin{figure}[t]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{fig6_month_heatmap.pdf}
 \caption{Heatmap of how each year's area burned splits by the month the fires
@@ -345,14 +349,15 @@ NFDB fire polygons, would be good next steps.
 \textbf{Code.} All figures and numbers in this report are produced by
 \texttt{make\_figures.py} from the 11~August~2026 copy of the data.
 
-\textbf{Use of AI.} We used an AI assistant (Claude, Anthropic) to check that
-the numbers in the text match the output of \texttt{make\_figures.py}, to
+\textbf{Use of AI.} We used an AI assistant (Claude, Anthropic) to help debug
+and fix details in our code so that the charts are correct, to check that the numbers in the text match the output of \texttt{make\_figures.py}, to
 correct a few of them, and to set up the Python and \LaTeX{} environments used
 to rebuild the figures and this report. We reviewed all of its suggestions and
 take responsibility for the submitted work.
 
 \textbf{Contributions.} All three team members contributed equally to this
-project.
+project. AI was used on the codebase to help debug it, fix details and
+double-check our results.
 
 % ---------------------------------------------------------------------------
 \begin{thebibliography}{9}\setlength{\itemsep}{0pt}

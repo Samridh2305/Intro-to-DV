@@ -374,7 +374,7 @@ def fig_causes(df):
     ax.set_yticks(y)
     ax.set_yticklabels(shares.index)
     ax.set_xlim(0, 100)
-    ax.set_xlabel("Percent of all wildfires, 1980-2025")
+    ax.set_xlabel("Percent of the 1980-2025 total")
     ax.grid(axis="y", visible=False)
     ax.tick_params(axis="y", length=0)
 
@@ -401,6 +401,8 @@ def fig_map(df):
     # draw the biggest fires first so the small ones are not hidden under them
     pts = pts.sort_values("SIZE_HA", ascending=False)
 
+    # dot area (matplotlib's s) grows with the square root of fire size, otherwise
+    # the smaller fires would be too small to see
     def dot_size(ha):
         return np.sqrt(ha) / 12
 
@@ -441,7 +443,7 @@ def fig_map(df):
                      fontsize=8, title_fontsize=8.5, bbox_to_anchor=(0.0, 0.02))
     ax.add_artist(leg1)
     ax.legend(handles=size_handles, title="Final size", loc="lower left", fontsize=8,
-              title_fontsize=8.5, bbox_to_anchor=(0.16, 0.02), labelspacing=1.4,
+              title_fontsize=8.5, bbox_to_anchor=(0.16, 0.0), labelspacing=0.9,
               borderpad=0.8)
 
     fig.tight_layout()
